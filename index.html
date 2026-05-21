@@ -1,0 +1,2986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beautiful One Product Info</title>
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Beautiful One Product Info - 支持模糊搜索，数据来源：Google Sheets + PDM">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --bg-input: #0f172a;
+            --border-color: rgba(6, 182, 212, 0.15);
+            --border-hover: rgba(6, 182, 212, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.25);
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #ef4444;
+            --accent-cyan: #22d3ee;
+            --gradient-primary: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            --gradient-card: linear-gradient(145deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            --shadow-hover: 0 8px 30px var(--accent-glow), 0 0 0 1px var(--border-hover);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        /* 浅色主题 (Light) */
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --bg-input: #f1f5f9;
+            --border-color: rgba(59, 130, 246, 0.15);
+            --border-hover: rgba(59, 130, 246, 0.35);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent-primary: #2563eb;
+            --accent-secondary: #0891b2;
+            --accent-glow: rgba(37, 99, 235, 0.15);
+            --accent-green: #059669;
+            --accent-amber: #d97706;
+            --accent-rose: #e11d48;
+            --accent-cyan: #0891b2;
+            --gradient-primary: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.98) 100%);
+            --shadow-hover: 0 8px 30px var(--accent-glow), 0 0 0 1px var(--border-hover);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.12;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-orb-1 {
+            width: 600px;
+            height: 600px;
+            background: var(--accent-primary);
+            top: -200px;
+            right: -100px;
+        }
+
+        .bg-orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--accent-secondary);
+            bottom: -150px;
+            left: -100px;
+            animation-delay: -7s;
+        }
+
+        .bg-orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-cyan);
+            top: 50%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            25% {
+                transform: translate(30px, -30px) scale(1.05);
+            }
+
+            50% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+
+            75% {
+                transform: translate(10px, -10px) scale(1.02);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            width: 95%;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 32px 0 24px;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
+            background: var(--gradient-primary);
+            margin-bottom: 16px;
+            font-size: 24px;
+            box-shadow: 0 8px 32px rgba(99, 122, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e8ecf4 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        [data-theme="light"] .header h1 {
+            background: linear-gradient(135deg, #1e3a5f 0%, #4f6af5 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Search */
+        .search-section {
+            max-width: 680px;
+            margin: 0 auto 28px;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 48px;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .search-input:focus~.search-icon {
+            color: var(--accent-primary);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 50%;
+            display: none;
+            transition: all 0.2s;
+        }
+
+        .search-clear:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-clear.visible {
+            display: block;
+        }
+
+        /* Tabs */
+        .source-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .source-tab {
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .source-tab:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .source-tab.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        .source-tab .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .source-tab .dot-sheets {
+            background: var(--accent-green);
+        }
+
+        .source-tab .dot-pdm {
+            background: var(--accent-amber);
+        }
+
+        /* Status */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding: 0 4px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-text {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .status-text span {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .loading-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .loading-indicator.visible {
+            display: flex;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Group Card */
+        .group-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            animation: cardIn 0.35s ease-out both;
+            overflow: hidden;
+        }
+
+        .group-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Group Header */
+        .group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .group-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .group-title h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .group-badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-version {
+            background: rgba(99, 122, 255, 0.12);
+            color: var(--accent-primary);
+            border: 1px solid rgba(99, 122, 255, 0.25);
+        }
+
+        .badge-status {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .badge-status-live {
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .badge-status-pending {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--accent-amber);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .badge-status-discontinued {
+            background: rgba(244, 114, 182, 0.12);
+            color: var(--accent-rose);
+            border: 1px solid rgba(244, 114, 182, 0.2);
+        }
+
+        .badge-status-default {
+            background: rgba(139, 149, 176, 0.12);
+            color: var(--text-secondary);
+            border: 1px solid rgba(139, 149, 176, 0.2);
+        }
+
+        .vc-label-tag {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+            font-size: 9px;
+            font-weight: 600;
+            white-space: normal;
+        }
+
+        .source-badge {
+            flex-shrink: 0;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .source-badge.sheets {
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .source-badge.pdm {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--accent-amber);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        /* Box Spec Section */
+        .box-spec-section {
+            padding: 14px 20px;
+            background: rgba(34, 211, 238, 0.03);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .box-spec-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .box-spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .spec-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .spec-field-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .spec-field-value {
+            font-size: 13px;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        /* SKU Table */
+        .sku-table-section {
+            padding: 14px 20px 16px;
+        }
+
+        .sku-table-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sku-table-title span {
+            color: var(--accent-primary);
+        }
+
+        .sku-table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sku-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 900px;
+        }
+
+        .sku-table thead {
+            background: rgba(99, 122, 255, 0.06);
+        }
+
+        .sku-table th {
+            padding: 8px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sku-table td {
+            padding: 8px 10px;
+            color: var(--text-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: top;
+            line-height: 1.4;
+        }
+
+        .sku-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .sku-table tbody tr:hover {
+            background: rgba(99, 122, 255, 0.04);
+        }
+
+        .sku-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .sku-table tbody tr.sku-row-discontinued {
+            opacity: 0.45;
+        }
+
+        .sku-table tbody tr.sku-row-discontinued:hover {
+            opacity: 0.7;
+        }
+
+        .sku-table td.barcode {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .sku-table td.no-wrap {
+            white-space: nowrap;
+        }
+
+        .sku-table td.cn-name {
+            font-weight: 500;
+        }
+
+        .sku-table td.en-name {
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        /* Highlight */
+        mark {
+            background: rgba(99, 122, 255, 0.25);
+            color: var(--text-primary);
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* PDM Banner */
+        .pdm-info-banner {
+            background: rgba(251, 191, 36, 0.06);
+            border: 1px solid rgba(251, 191, 36, 0.15);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .pdm-info-banner.visible {
+            display: block;
+        }
+
+        .pdm-info-banner h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-amber);
+            margin-bottom: 4px;
+        }
+
+        .pdm-info-banner p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .pdm-info-banner code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        /* Page Nav */
+        .page-nav {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin-bottom: 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 4px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .page-nav-btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .page-nav-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .page-nav-btn.active {
+            background: var(--gradient-primary);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(99, 122, 255, 0.3);
+        }
+
+        /* Product Spec Section */
+        .product-spec-section {
+            padding: 14px 20px;
+            background: rgba(139, 92, 246, 0.04);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .product-spec-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #a78bfa;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .product-spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .spec-field-purple .spec-field-value {
+            color: #a78bfa;
+        }
+
+        /* Value Chain Page */
+        .vc-page {
+            display: none;
+        }
+
+        .vc-page.active {
+            display: block;
+        }
+
+        .progress-page {
+            display: none;
+        }
+
+        .progress-page.active {
+            display: block;
+        }
+
+        .product-page {
+            display: none;
+        }
+
+        .product-page.active {
+            display: block;
+        }
+
+        .vc-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .vc-filter-select {
+            padding: 8px 14px;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .vc-filter-select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .vc-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 14px;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .vc-search:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        /* VC Row-Based Table */
+        .vc-table-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            animation: cardIn 0.35s ease-out both;
+        }
+
+        .vc-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .vc-table th,
+        .vc-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .vc-table th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .vc-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .vc-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        [data-theme="light"] .vc-table tbody tr:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .vc-table td.col-margin {
+            background: rgba(34, 211, 238, 0.03);
+            text-align: center;
+        }
+
+        [data-theme="light"] .vc-table td.col-margin {
+            background: rgba(79, 106, 245, 0.04);
+        }
+
+        .vc-table th.col-margin {
+            background: rgba(34, 211, 238, 0.06);
+            text-align: center;
+        }
+
+        [data-theme="light"] .vc-table th.col-margin {
+            background: rgba(79, 106, 245, 0.08);
+        }
+
+        /* Frozen columns for VC table */
+        .vc-table th.frozen,
+        .vc-table td.frozen {
+            position: sticky;
+            z-index: 5;
+            background: var(--bg-card);
+        }
+
+        .vc-table th.frozen {
+            z-index: 15;
+            background: var(--bg-secondary);
+        }
+
+        .vc-table .frozen-0 {
+            left: 0;
+            min-width: 85px;
+            max-width: 85px;
+            white-space: normal;
+        }
+
+        .vc-table .frozen-1 {
+            left: 85px;
+            min-width: 70px;
+            max-width: 70px;
+            white-space: normal;
+        }
+
+        .vc-table .frozen-2 {
+            left: 155px;
+            min-width: 65px;
+            max-width: 65px;
+        }
+
+        .vc-table .frozen-3 {
+            left: 220px;
+            min-width: 90px;
+            max-width: 90px;
+        }
+
+        .vc-table .frozen-4 {
+            left: 310px;
+            min-width: 180px;
+        }
+
+        .vc-table .frozen-5 {
+            left: 490px;
+            min-width: 65px;
+            max-width: 65px;
+            border-right: 2px solid var(--border-color);
+        }
+
+        /* Custom multi-select dropdown */
+        .vc-multiselect {
+            position: relative;
+            display: inline-block;
+        }
+
+        .vc-multiselect-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 28px 8px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+            min-width: 120px;
+            text-align: left;
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+        }
+
+        .vc-multiselect-btn::after {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid var(--text-secondary);
+        }
+
+        .vc-multiselect-btn:hover,
+        .vc-multiselect-btn:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .vc-multiselect-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 100;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            margin-top: 4px;
+            min-width: 160px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .vc-multiselect.open .vc-multiselect-dropdown {
+            display: block;
+        }
+
+        .vc-multiselect-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: background 0.15s;
+            gap: 8px;
+        }
+
+        .vc-multiselect-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        [data-theme="light"] .vc-multiselect-item:hover {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .vc-multiselect-item input[type="checkbox"] {
+            accent-color: var(--accent-primary);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .vc-multiselect-item.selected {
+            background: rgba(79, 106, 245, 0.08);
+        }
+
+        [data-theme="light"] .vc-table th.frozen {
+            background: #ffffff;
+        }
+
+        [data-theme="light"] .vc-table td.frozen {
+            background: #ffffff;
+        }
+
+        .vc-table tbody tr:hover .frozen {
+            background: var(--bg-card-hover);
+        }
+
+        .vc-row-new {
+            border-left: 3px solid var(--accent-amber);
+        }
+
+        .margin-item-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .margin-val-pct {
+            font-weight: 700;
+            color: var(--accent-cyan);
+            font-size: 14px;
+        }
+
+        .margin-val-price {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .price-val {
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        .price-val.cyan {
+            color: var(--accent-secondary);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .price-val.amber {
+            color: var(--accent-amber);
+        }
+
+        .vc-empty {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            color: var(--text-secondary);
+            font-size: 12px;
+            padding: 0 6px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px 0 16px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* Responsive - Tablet */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 100%;
+                padding: 20px 16px 50px;
+            }
+
+            .box-spec-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            }
+        }
+
+        /* Responsive - Mobile */
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px 10px 40px;
+            }
+
+            .header {
+                padding: 16px 0 12px;
+            }
+
+            .header-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .header p {
+                font-size: 11px;
+            }
+
+            .search-section {
+                margin-bottom: 20px;
+            }
+
+            .search-input {
+                font-size: 14px;
+                padding: 11px 14px 11px 40px;
+                border-radius: 12px;
+            }
+
+            .search-icon {
+                left: 14px;
+            }
+
+            .source-tabs {
+                gap: 6px;
+            }
+
+            .source-tab {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .box-spec-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .spec-field {
+                padding: 5px 8px;
+            }
+
+            .spec-field-label {
+                font-size: 9px;
+            }
+
+            .spec-field-value {
+                font-size: 12px;
+            }
+
+            .group-header {
+                padding: 12px 14px;
+            }
+
+            .group-title h3 {
+                font-size: 14px;
+            }
+
+            .box-spec-section,
+            .sku-table-section {
+                padding: 10px 12px;
+            }
+
+            .sku-table {
+                min-width: 800px;
+                font-size: 11px;
+            }
+
+            .sku-table th {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            .sku-table td {
+                padding: 6px 8px;
+            }
+
+            .sku-table-wrapper {
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .status-bar {
+                margin-bottom: 12px;
+            }
+
+            .status-text {
+                font-size: 12px;
+            }
+        }
+
+        /* Responsive - Small Phone */
+        @media (max-width: 480px) {
+            .container {
+                padding: 8px 6px 30px;
+            }
+
+            .header h1 {
+                font-size: 16px;
+                letter-spacing: -0.3px;
+            }
+
+            .search-input {
+                font-size: 13px;
+                padding: 10px 12px 10px 36px;
+            }
+
+            .box-spec-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .group-header {
+                padding: 10px 10px;
+            }
+
+            .group-title h3 {
+                font-size: 13px;
+            }
+
+            .group-badge {
+                font-size: 10px;
+                padding: 2px 7px;
+            }
+
+            .source-badge {
+                font-size: 9px;
+                padding: 2px 6px;
+            }
+
+            .box-spec-section,
+            .sku-table-section {
+                padding: 8px 10px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
+        }
+
+        /* Login Gate */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-overlay.hidden {
+            display: none;
+        }
+
+        .login-box {
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+        }
+
+        .login-box .login-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, rgba(99, 122, 255, 0.2), rgba(34, 211, 238, 0.15));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .login-box h2 {
+            color: var(--text-primary);
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .login-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            text-align: center;
+            letter-spacing: 2px;
+            transition: border-color 0.2s;
+        }
+
+        .login-box input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .login-box input.shake {
+            animation: shake 0.4s;
+            border-color: var(--accent-pink);
+        }
+
+        .login-box button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .login-box button:hover {
+            opacity: 0.9;
+        }
+
+        .login-error {
+            color: var(--accent-pink);
+            font-size: 12px;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-8px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .theme-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .theme-btn.active {
+            border-color: #fff;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .theme-default {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+
+        .theme-light {
+            background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+            border-color: rgba(0, 0, 0, 0.15) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Gate -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="bg-decoration">
+            <div class="bg-orb bg-orb-1"></div>
+            <div class="bg-orb bg-orb-2"></div>
+        </div>
+        <div class="login-box">
+            <div class="login-icon">🔒</div>
+            <h2>Zone1</h2>
+            <p>请输入访问密码</p>
+            <input type="password" id="loginPwd" placeholder="输入密码" autocomplete="off">
+            <button id="loginBtn">进入</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <div class="bg-decoration" id="mainBg" style="display:none">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <div class="container" id="mainApp" style="display:none">
+        <div class="theme-switcher">
+            <button class="theme-btn theme-default active" data-theme="default" title="靛蓝科技 (Dark)"></button>
+            <button class="theme-btn theme-light" data-theme="light" title="浅色科技 (Light)"></button>
+        </div>
+
+        <header class="header">
+            <h1>Beautiful One Product Info</h1>
+            <p>支持中英文模糊搜索</p>
+        </header>
+
+        <nav class="page-nav" id="pageNav">
+            <button class="page-nav-btn active" data-page="product">💨 产品查询</button>
+            <button class="page-nav-btn" data-page="valuechain">💰 价值链</button>
+            <button class="page-nav-btn" data-page="progress">📅 项目进度</button>
+        </nav>
+
+        <div class="product-page active" id="productPage">
+            <section class="search-section">
+                <div class="search-wrapper">
+                    <input type="text" class="search-input" id="searchInput" placeholder="输入产品名称、SKU、品牌、口味进行搜索..."
+                        autocomplete="off">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <button class="search-clear" id="clearBtn" title="清除搜索">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="source-tabs">
+                    <button class="source-tab active" data-source="all">全部数据</button>
+                    <button class="source-tab" data-source="sheets"><span class="dot dot-sheets"></span> Base
+                        Plan</button>
+                    <button class="source-tab" data-source="pdm"><span class="dot dot-pdm"></span> PDM 数据</button>
+                </div>
+            </section>
+
+            <div class="status-bar">
+                <div class="status-text" id="statusText">正在加载数据...</div>
+                <div class="loading-indicator visible" id="loadingIndicator">
+                    <div class="spinner"></div>加载中
+                </div>
+            </div>
+
+            <div class="pdm-info-banner" id="pdmBanner">
+                <h4>💡 PDM 数据更新说明</h4>
+                <p>PDM 数据存储在 <code>pdm_data.js</code> 文件中。编辑该文件并保存后刷新页面即可生效。</p>
+            </div>
+
+            <div id="resultsGrid"></div>
+            <div class="pagination" id="pagination" style="display:none"></div>
+        </div>
+
+        <!-- Value Chain Page -->
+        <div class="vc-page" id="vcPage">
+            <div class="vc-filters">
+                <input type="text" class="vc-search" id="vcSearch" placeholder="搜索 SPU、版本..." autocomplete="off">
+                <select class="vc-filter-select" id="vcChannelFilter">
+                    <option value="">全部渠道</option>
+                </select>
+                <div class="vc-multiselect" id="vcCategoryMultiselect">
+                    <button class="vc-multiselect-btn" id="vcCategoryBtn" type="button">全部类别</button>
+                    <div class="vc-multiselect-dropdown" id="vcCategoryDropdown"></div>
+                </div>
+                <select class="vc-filter-select" id="vcSystemFilter">
+                    <option value="">全部 System</option>
+                </select>
+            </div>
+            <div class="vc-stat-bar" id="vcStatBar"></div>
+            <div class="vc-table-wrapper" id="vcTableWrapper"></div>
+        </div>
+
+        <div class="progress-page" id="progressPage">
+            <div class="vc-filters" id="progressFilters">
+                <input type="text" class="vc-search" id="progressSearch" placeholder="搜索项目、SKU..." autocomplete="off">
+            </div>
+            <div class="vc-stat-bar" id="progressStatBar"></div>
+            <div class="vc-table-wrapper" id="progressTableWrapper"></div>
+        </div>
+
+        <footer class="footer">
+            <p>数据来源：Usher Base Plan (Google Sheets) + PDM 系统</p>
+        </footer>
+    </div>
+
+
+
+    <script>
+        // Theme init
+        (function initTheme() {
+            const validThemes = ['default', 'light'];
+            let savedTheme = localStorage.getItem('z1_theme') || 'default';
+            if (!validThemes.includes(savedTheme)) {
+                savedTheme = 'default';
+                localStorage.setItem('z1_theme', 'default');
+            }
+            if (savedTheme !== 'default') {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+                const btns = document.querySelectorAll('.theme-btn');
+                btns.forEach(btn => {
+                    if (btn.dataset.theme === savedTheme) {
+                        btns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                    }
+                    btn.addEventListener('click', function () {
+                        const t = this.dataset.theme;
+                        if (t === 'default') {
+                            document.documentElement.removeAttribute('data-theme');
+                        } else {
+                            document.documentElement.setAttribute('data-theme', t);
+                        }
+                        localStorage.setItem('z1_theme', t);
+                        btns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                    });
+                });
+            });
+        })();
+
+        // Login gate
+        const AUTH_KEY = 'bo_auth';
+        const AUTH_DAYS = 30;
+        const _k = atob('cmVseDIwMjY=');
+
+        function showApp() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('mainBg').style.display = '';
+            document.getElementById('mainApp').style.display = '';
+        }
+
+        (function checkAuth() {
+            try {
+                var s = localStorage.getItem(AUTH_KEY);
+                if (s) {
+                    var d = JSON.parse(s);
+                    if (Date.now() - d.t < AUTH_DAYS * 86400000) { showApp(); }
+                }
+            } catch (e) { }
+        })();
+
+        function tryLogin() {
+            var pwd = document.getElementById('loginPwd').value;
+            if (pwd === _k) {
+                localStorage.setItem(AUTH_KEY, JSON.stringify({ t: Date.now() }));
+                showApp();
+            } else {
+                var inp = document.getElementById('loginPwd');
+                inp.classList.add('shake');
+                document.getElementById('loginError').textContent = '密码错误，请重试';
+                setTimeout(function () { inp.classList.remove('shake'); }, 400);
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', tryLogin);
+        document.getElementById('loginPwd').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') tryLogin();
+        });
+    </script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const SPREADSHEET_ID = '1B_c52t3J_afr1E1T68VGZbCeluWoia5BvsaW7czo_tc';
+            const SHEET_GID = '1602577483';
+            const PDM_GID = '1076795144';
+            const PAGE_SIZE = 20; // groups per page
+
+            // Column indices (0-based)
+            const COL = {
+                EAN: 0,              // shia / Barcode
+                SKU_NAME: 1,         // SKU Name (EN)
+                SKU_CN_NAME: 2,      // SKU 中文名
+                BRAND: 3,            // 品牌
+                PRODUCT_TYPE: 4,     // 产品类别
+                PRODUCT_LINE: 5,     // 产品线类别
+                SPU_NAME_OPS: 6,     // SPU名-运营
+                ATOMIZER: 8,         // 雾化平台
+                FLAVOR_CN: 11,       // 口味本体中文名
+                NICOTINE: 13,        // 实际尼古丁含量
+                ACTUAL_OIL: 14,      // 实际注油量
+                PKG_VERSION: 16,     // 包装版本 英文名
+                CMF_FLAVOR: 18,      // CMF口味名称
+                CMF_COLOR: 19,       // 烟杆颜色 (CMF颜色)
+                CLAIM_PUFFS: 36,     // 包装claim口数
+                CLAIM_ML: 37,        // 包装claim毫升数
+                CLAIM_BATTERY: 38,   // 包装claim电池容量
+                CLAIM_NICOTINE: 39,  // 包装claim尼古丁含量
+                MID_BOX_SPEC: 50,    // 中盒盒规
+                OUTER_BOX_SPEC: 53,  // 外箱箱规
+                SMALL_BOX_SIZE: 54,  // 小盒包装尺寸
+                MID_BOX_SIZE: 55,    // 中盒包装尺寸
+                OUTER_BOX_SIZE: 56,  // 外箱包装尺寸
+                SMALL_BOX_WEIGHT: 57,// 小盒重量
+                MID_BOX_WEIGHT: 58,  // 中盒满盒重量
+                OUTER_BOX_WEIGHT: 59,// 外箱满箱重量
+                BUSINESS_STATUS: 64, // 业务状态 (BM列)
+            };
+
+            let allData = [];
+            let currentPage = 1;
+            let currentSource = 'all';
+            let searchTimeout = null;
+            let currentGroups = [];
+
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const statusText = document.getElementById('statusText');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const pagination = document.getElementById('pagination');
+            const pdmBanner = document.getElementById('pdmBanner');
+
+            // ========== Load Google Sheets via JSONP ==========
+            function loadSheetsData() {
+                return new Promise((resolve) => {
+                    const cbName = '__sheetsCb_' + Date.now();
+                    const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&gid=${SHEET_GID}`;
+
+                    let currentBusinessStatus = '';
+
+                    window[cbName] = function (response) {
+                        try {
+                            const table = response.table;
+                            const dataRows = [];
+
+                            for (let i = 0; i < table.rows.length; i++) {
+                                const cells = table.rows[i].c;
+                                const gv = (idx) => {
+                                    if (!cells || !cells[idx]) return '';
+                                    return (cells[idx].v != null) ? String(cells[idx].v) : '';
+                                };
+
+                                const ean = gv(COL.EAN);
+                                const skuName = gv(COL.SKU_NAME);
+
+                                // Detect section headers for business status
+                                if (/⬇️\s*待上市/.test(ean) || /⬇️\s*待上市/.test(skuName)) { currentBusinessStatus = '待上市'; continue; }
+                                if (/在售/.test(ean) || /在售/.test(skuName)) { currentBusinessStatus = '在售'; continue; }
+                                if (/停售|下架/.test(ean) || /停售|下架/.test(skuName)) { currentBusinessStatus = '停售'; continue; }
+                                if (/⬆️/.test(ean) || /⬇️/.test(ean)) { continue; }
+
+                                // Skip empty/template rows
+                                if (!skuName || skuName === 'Brand_Ver_Flavor Name') continue;
+                                if (!ean || !/^\d/.test(ean)) continue;
+
+                                dataRows.push({
+                                    source: 'sheets',
+                                    ean: ean,
+                                    skuName: skuName,
+                                    skuCnName: gv(COL.SKU_CN_NAME),
+                                    brand: gv(COL.BRAND),
+                                    productLine: gv(COL.PRODUCT_LINE),
+                                    spuNameOps: gv(COL.SPU_NAME_OPS),
+                                    atomizer: gv(COL.ATOMIZER),
+                                    flavorCn: gv(COL.FLAVOR_CN),
+                                    nicotine: gv(COL.NICOTINE),
+                                    actualOil: gv(COL.ACTUAL_OIL),
+                                    pkgVersion: gv(COL.PKG_VERSION),
+                                    cmfFlavor: gv(COL.CMF_FLAVOR),
+                                    cmfColor: gv(COL.CMF_COLOR),
+                                    claimPuffs: gv(COL.CLAIM_PUFFS),
+                                    claimMl: gv(COL.CLAIM_ML),
+                                    claimBattery: gv(COL.CLAIM_BATTERY),
+                                    claimNicotine: gv(COL.CLAIM_NICOTINE),
+                                    midBoxSpec: gv(COL.MID_BOX_SPEC),
+                                    outerBoxSpec: gv(COL.OUTER_BOX_SPEC),
+                                    smallBoxSize: gv(COL.SMALL_BOX_SIZE),
+                                    midBoxSize: gv(COL.MID_BOX_SIZE),
+                                    outerBoxSize: gv(COL.OUTER_BOX_SIZE),
+                                    smallBoxWeight: gv(COL.SMALL_BOX_WEIGHT),
+                                    midBoxWeight: gv(COL.MID_BOX_WEIGHT),
+                                    outerBoxWeight: gv(COL.OUTER_BOX_WEIGHT),
+                                    businessStatus: gv(COL.BUSINESS_STATUS) || currentBusinessStatus,
+                                });
+                            }
+                            resolve(dataRows);
+                        } catch (err) {
+                            console.error('Failed to parse Sheets data:', err);
+                            resolve([]);
+                        }
+                        delete window[cbName];
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    };
+
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = () => { delete window[cbName]; script.remove(); resolve([]); };
+                    document.head.appendChild(script);
+                });
+            }
+
+            // ========== Load PDM Data from Google Sheets ==========
+            function loadPDMSheetData() {
+                return new Promise((resolve) => {
+                    const cbName = '__pdmCb_' + Date.now();
+                    const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&gid=${PDM_GID}`;
+
+                    // PDM column indices (0-based)
+                    const P = {
+                        EAN: 14, SKU_EN: 17, SKU_CN: 16, BRAND: 12,
+                        CATEGORY: 8, PRODUCT_LINE: 20, SPU_OPS: 107, PKG_VER: 5,
+                        ATOMIZER: 11,
+                        ACTUAL_OIL: 25, CLAIM_ML: 47, CLAIM_BATTERY: 79,
+                        FLAVOR_CN: 117, NICOTINE: 120, CMF_FLAVOR: 125,
+                        CMF_COLOR: 22, POD_COLOR: 126, CLAIM_PUFFS: 46, CLAIM_NIC: 75,
+                        MID_BOX_SPEC: 65, OUTER_BOX_SPEC: 66,
+                        SMALL_BOX_SIZE: 85, MID_BOX_SIZE: 86,
+                        OUTER_BOX_L: 67, OUTER_BOX_W: 68, OUTER_BOX_H: 69,
+                        SMALL_BOX_WEIGHT: 76, MID_BOX_WEIGHT: 77,
+                        OUTER_BOX_WEIGHT: 78, BIZ_STATUS: 74,
+                    };
+
+                    window[cbName] = function (response) {
+                        try {
+                            const table = response.table;
+                            const dataRows = [];
+                            for (let i = 0; i < table.rows.length; i++) {
+                                const cells = table.rows[i].c;
+                                const gv = (idx) => {
+                                    if (!cells || !cells[idx]) return '';
+                                    return (cells[idx].v != null) ? String(cells[idx].v) : '';
+                                };
+                                const ean = gv(P.EAN);
+                                const skuName = gv(P.SKU_EN);
+                                if (!skuName && !gv(P.SKU_CN)) continue;
+                                if (!ean || !/^\d/.test(ean)) continue;
+
+                                // Combine outer box dimensions
+                                let outerBoxSize = '';
+                                const l = gv(P.OUTER_BOX_L), w = gv(P.OUTER_BOX_W), h = gv(P.OUTER_BOX_H);
+                                if (l && w && h) {
+                                    const clean = v => { const f = parseFloat(v); return (!isNaN(f) && f === Math.floor(f)) ? String(Math.floor(f)) : v; };
+                                    outerBoxSize = `${clean(l)}*${clean(w)}*${clean(h)}`;
+                                }
+
+                                // Format weight
+                                const fmtW = v => {
+                                    if (!v) return '';
+                                    const f = parseFloat(v);
+                                    if (isNaN(f)) return v;
+                                    return (f === Math.floor(f) ? f + 'g' : f.toFixed(1) + 'g');
+                                };
+
+                                dataRows.push({
+                                    source: 'pdm',
+                                    ean, skuName,
+                                    skuCnName: gv(P.SKU_CN),
+                                    brand: gv(P.BRAND),
+                                    productLine: gv(P.PRODUCT_LINE),
+                                    spuNameOps: gv(P.SPU_OPS),
+                                    flavorCn: gv(P.FLAVOR_CN),
+                                    nicotine: gv(P.NICOTINE),
+                                    pkgVersion: gv(P.PKG_VER),
+                                    cmfFlavor: gv(P.CMF_FLAVOR),
+                                    cmfColor: (() => {
+                                        const cat = gv(P.CATEGORY).toLowerCase();
+                                        const deviceColor = gv(P.CMF_COLOR);
+                                        const podColor = gv(P.POD_COLOR);
+                                        if (/kit/.test(cat)) {
+                                            // Kit: combine device + pod colors
+                                            if (deviceColor && podColor) return deviceColor + ' + ' + podColor;
+                                            return deviceColor || podColor || '';
+                                        } else if (/pod/.test(cat)) {
+                                            // Pod: prioritize pod color
+                                            return podColor || deviceColor || '';
+                                        }
+                                        return deviceColor || '';
+                                    })(),
+                                    claimPuffs: gv(P.CLAIM_PUFFS),
+                                    claimNicotine: gv(P.CLAIM_NIC),
+                                    atomizer: gv(P.ATOMIZER),
+                                    actualOil: gv(P.ACTUAL_OIL),
+                                    claimMl: gv(P.CLAIM_ML),
+                                    claimBattery: (() => { const v = gv(P.CLAIM_BATTERY); const n = parseFloat(v); return (v && !isNaN(n) && n > 0) ? n + ' mAh' : ''; })(),
+                                    midBoxSpec: gv(P.MID_BOX_SPEC),
+                                    outerBoxSpec: gv(P.OUTER_BOX_SPEC),
+                                    smallBoxSize: gv(P.SMALL_BOX_SIZE),
+                                    midBoxSize: gv(P.MID_BOX_SIZE),
+                                    outerBoxSize,
+                                    smallBoxWeight: fmtW(gv(P.SMALL_BOX_WEIGHT)),
+                                    midBoxWeight: fmtW(gv(P.MID_BOX_WEIGHT)),
+                                    outerBoxWeight: fmtW(gv(P.OUTER_BOX_WEIGHT)),
+                                    businessStatus: gv(P.BIZ_STATUS),
+                                });
+                            }
+                            resolve(dataRows);
+                        } catch (err) {
+                            console.error('Failed to parse PDM data:', err);
+                            resolve([]);
+                        }
+                        delete window[cbName];
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    };
+
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = () => { delete window[cbName]; script.remove(); resolve([]); };
+                    document.head.appendChild(script);
+                });
+            }
+
+            // ========== Fuzzy Search ==========
+            function fuzzyMatch(text, query) {
+                if (!text || !query) return { match: false, score: 0 };
+                const t = text.toLowerCase(), q = query.toLowerCase();
+                if (t.includes(q)) return { match: true, score: 100 - t.indexOf(q) * 0.1 };
+                let qi = 0, score = 0, consecutive = 0, lastIdx = -2;
+                for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+                    if (t[ti] === q[qi]) {
+                        score += 10;
+                        if (ti === lastIdx + 1) { consecutive++; score += consecutive * 5; } else { consecutive = 0; }
+                        lastIdx = ti; qi++;
+                    }
+                }
+                return qi === q.length ? { match: true, score } : { match: false, score: 0 };
+            }
+
+            function searchAndGroup(query) {
+                const source = currentSource;
+                let items = allData.filter(d => source === 'all' || d.source === source);
+
+                if (query && query.trim()) {
+                    const q = query.trim().toLowerCase();
+                    const scored = [];
+                    for (const item of items) {
+                        const fields = [
+                            { text: item.skuName, weight: 3 },
+                            { text: item.skuCnName, weight: 3 },
+                            { text: item.brand, weight: 2 },
+                            { text: item.spuNameOps, weight: 2 },
+                            { text: item.flavorCn, weight: 2.5 },
+                            { text: item.cmfFlavor, weight: 2 },
+                            { text: item.productLine, weight: 1.5 },
+                            { text: item.ean, weight: 1 },
+                        ];
+                        let best = 0;
+                        for (const f of fields) {
+                            const r = fuzzyMatch(f.text, q);
+                            if (r.match) best = Math.max(best, r.score * f.weight);
+                        }
+                        if (best > 0) scored.push({ item, score: best });
+                    }
+                    scored.sort((a, b) => b.score - a.score);
+                    items = scored.map(s => s.item);
+                }
+
+                // Group by SPU名-运营 + 包装版本
+                const groupMap = new Map();
+                for (const item of items) {
+                    const key = `${item.spuNameOps || '未知'}|||${item.pkgVersion || '未知'}`;
+                    if (!groupMap.has(key)) {
+                        groupMap.set(key, {
+                            spuNameOps: item.spuNameOps || '未知',
+                            pkgVersion: item.pkgVersion || '未知',
+                            productLine: item.productLine,
+                            brand: item.brand,
+                            source: item.source,
+                            businessStatus: item.businessStatus,
+                            // Product spec (SPU level)
+                            atomizer: item.atomizer,
+                            actualOil: item.actualOil,
+                            claimBattery: item.claimBattery,
+                            claimMl: item.claimMl,
+                            // Box spec (shared)
+                            outerBoxSpec: item.outerBoxSpec,
+                            midBoxSpec: item.midBoxSpec,
+                            smallBoxSize: item.smallBoxSize,
+                            midBoxSize: item.midBoxSize,
+                            outerBoxSize: item.outerBoxSize,
+                            smallBoxWeight: item.smallBoxWeight,
+                            midBoxWeight: item.midBoxWeight,
+                            outerBoxWeight: item.outerBoxWeight,
+                            // SKU list
+                            skus: [],
+                        });
+                    }
+                    groupMap.get(key).skus.push(item);
+                }
+                return Array.from(groupMap.values());
+            }
+
+            // ========== HTML Helpers ==========
+            function esc(str) {
+                if (!str) return '';
+                return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+            function highlight(text, query) {
+                if (!text || !query || !query.trim()) return esc(text);
+                const e = esc(text), q = query.trim();
+                return e.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>');
+            }
+            function isDiscontinued(status) {
+                return /停售|下架|停用|已退市|已停产/.test(status || '');
+            }
+            function statusBadge(status) {
+                if (!status) return '';
+                let cls = 'badge-status-default';
+                if (/待上市|未上市/.test(status)) cls = 'badge-status-pending';
+                else if (/在售/.test(status)) cls = 'badge-status-live';
+                else if (isDiscontinued(status)) cls = 'badge-status-discontinued';
+                return `<span class="badge-status ${cls}">${esc(status)}</span>`;
+            }
+
+            // ========== Render ==========
+            function renderResults() {
+                const query = searchInput.value.trim();
+                const groups = searchAndGroup(query);
+                currentGroups = groups;
+
+                const total = groups.reduce((s, g) => s + g.skus.length, 0);
+                const totalPages = Math.ceil(groups.length / PAGE_SIZE);
+                if (currentPage > totalPages) currentPage = 1;
+                const start = (currentPage - 1) * PAGE_SIZE;
+                const pageGroups = groups.slice(start, start + PAGE_SIZE);
+
+                const sheetsCount = allData.filter(d => d.source === 'sheets').length;
+                const pdmCount = allData.filter(d => d.source === 'pdm').length;
+
+                if (query) {
+                    statusText.innerHTML = `找到 <span>${total}</span> 条 SKU（${groups.length} 个分组）· 共 ${allData.length} 条数据`;
+                } else {
+                    statusText.innerHTML = `共 <span>${allData.length}</span> 条数据（Base Plan ${sheetsCount}，PDM ${pdmCount}）· ${groups.length} 个分组`;
+                }
+
+                if (pageGroups.length === 0) {
+                    resultsGrid.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>${query ? '未找到匹配结果' : '暂无数据'}</h3><p>${query ? '尝试使用不同的关键词' : '数据加载中...'}</p></div>`;
+                    pagination.style.display = 'none';
+                    return;
+                }
+
+                let html = '';
+                pageGroups.forEach((group, gi) => {
+                    const delay = gi * 40;
+                    const srcBadge = group.source === 'sheets'
+                        ? '<span class="source-badge sheets">Base Plan</span>'
+                        : '<span class="source-badge pdm">PDM</span>';
+
+                    html += `<div class="group-card" style="animation-delay:${delay}ms">`;
+
+                    // Group Header
+                    html += `<div class="group-header">
+                    <div class="group-title">
+                        <h3>${highlight(group.spuNameOps, query)}</h3>
+                        <span class="group-badge badge-version">${esc(group.pkgVersion)}</span>
+                        ${srcBadge}
+                    </div>
+                    ${(() => {
+                            const active = group.skus.filter(s => !isDiscontinued(s.businessStatus) && !/待上市|未上市/.test(s.businessStatus || ''));
+                            const pending = group.skus.filter(s => /待上市|未上市/.test(s.businessStatus || ''));
+                            const disc = group.skus.filter(s => isDiscontinued(s.businessStatus));
+                            const parts = [];
+                            if (active.length > 0) parts.push('<span style="color:var(--accent-green)">' + active.length + ' 正常</span>');
+                            if (pending.length > 0) parts.push('<span style="color:var(--accent-amber)">' + pending.length + ' 未上市</span>');
+                            if (disc.length > 0) parts.push('<span style="color:var(--accent-pink)">' + disc.length + ' 停用</span>');
+                            const detail = parts.length > 0 ? '（' + parts.join(' / ') + '）' : '';
+                            return '<div style="font-size:11px;color:var(--text-muted)">' + group.skus.length + ' 个 SKU' + detail + '</div>';
+                        })()}
+                </div>`;
+
+                    // Calculate 小盒满箱重量 = 外箱满箱重量 / 外箱箱规
+                    let smallBoxFullWeight = '-';
+                    if (group.outerBoxWeight && group.outerBoxSpec) {
+                        const w = parseFloat(group.outerBoxWeight);
+                        const n = parseFloat(group.outerBoxSpec);
+                        if (!isNaN(w) && !isNaN(n) && n > 0) {
+                            const perBox = w / n;
+                            smallBoxFullWeight = perBox % 1 === 0 ? perBox + 'g' : perBox.toFixed(1) + 'g';
+                        }
+                    }
+
+                    // Product Spec Section (battery + oil)
+                    const hasSpec = group.atomizer || group.claimBattery || group.actualOil || group.claimMl;
+                    if (hasSpec) {
+                        html += `<div class="product-spec-section">
+                        <div class="product-spec-title">🔋 产品规格</div>
+                        <div class="product-spec-grid">
+                            ${group.atomizer ? `<div class="spec-field spec-field-purple"><span class="spec-field-label">雾化平台</span><span class="spec-field-value">${esc(group.atomizer)}</span></div>` : ''}
+                            ${group.claimBattery ? `<div class="spec-field spec-field-purple"><span class="spec-field-label">电池容量</span><span class="spec-field-value">${esc(group.claimBattery)}</span></div>` : ''}
+                            ${group.actualOil ? `<div class="spec-field spec-field-purple"><span class="spec-field-label">实际注油量</span><span class="spec-field-value">${esc(group.actualOil)}</span></div>` : ''}
+                            ${group.claimMl ? `<div class="spec-field spec-field-purple"><span class="spec-field-label">Claim毫升数</span><span class="spec-field-value">${esc(group.claimMl)}</span></div>` : ''}
+                        </div>
+                    </div>`;
+                    }
+
+                    // Box Spec Section
+                    html += `<div class="box-spec-section">
+                    <div class="box-spec-title">📦 箱规信息</div>
+                    <div class="box-spec-grid">
+                        <div class="spec-field"><span class="spec-field-label">外箱箱规</span><span class="spec-field-value">${esc(group.outerBoxSpec) || '-'}</span></div>
+                        <div class="spec-field"><span class="spec-field-label">中盒盒规</span><span class="spec-field-value">${esc(group.midBoxSpec) || '-'}</span></div>
+                        <div class="spec-field"><span class="spec-field-label">小盒尺寸(mm)</span><span class="spec-field-value">${esc(group.smallBoxSize) || '-'}</span></div>
+                        <div class="spec-field"><span class="spec-field-label">中盒尺寸(mm)</span><span class="spec-field-value">${esc(group.midBoxSize) || '-'}</span></div>
+                        <div class="spec-field"><span class="spec-field-label">外箱尺寸(mm)</span><span class="spec-field-value">${esc(group.outerBoxSize) || '-'}</span></div>
+                        <div class="spec-field"><span class="spec-field-label">小盒满箱重量</span><span class="spec-field-value">${smallBoxFullWeight}</span></div>
+                        <div class="spec-field"><span class="spec-field-label">外箱满箱重量</span><span class="spec-field-value">${esc(group.outerBoxWeight) || '-'}</span></div>
+                    </div>
+                </div>`;
+
+                    // SKU Table
+                    html += `<div class="sku-table-section">
+                    <div class="sku-table-title">📋 SKU 明细 <span>(${group.skus.length})</span></div>
+                    <div class="sku-table-wrapper">
+                    <table class="sku-table">
+                    <thead><tr>
+                        <th>产品线类别</th>
+                        <th>运营SPU</th>
+                        <th>Barcode</th>
+                        <th>产品名(中)</th>
+                        <th>产品名(英)</th>
+                        <th>尼古丁含量</th>
+                        <th>口味(中)</th>
+                        <th>CMF口味</th>
+                        <th>CMF颜色</th>
+                        <th>Claim口数</th>
+                        <th>Claim尼古丁</th>
+                        <th>业务状态</th>
+                    </tr></thead><tbody>`;
+
+                    // Sort: discontinued SKUs go last
+                    const sortedSkus = [...group.skus].sort((a, b) => {
+                        const aDisc = isDiscontinued(a.businessStatus) ? 1 : 0;
+                        const bDisc = isDiscontinued(b.businessStatus) ? 1 : 0;
+                        return aDisc - bDisc;
+                    });
+
+                    for (const sku of sortedSkus) {
+                        const rowCls = isDiscontinued(sku.businessStatus) ? ' class="sku-row-discontinued"' : '';
+                        html += `<tr${rowCls}>
+                        <td class="no-wrap">${esc(sku.productLine) || '-'}</td>
+                        <td class="no-wrap">${highlight(sku.spuNameOps, query) || '-'}</td>
+                        <td class="barcode">${esc(sku.ean) || '-'}</td>
+                        <td class="cn-name">${highlight(sku.skuCnName, query) || '-'}</td>
+                        <td class="en-name">${highlight(sku.skuName, query) || '-'}</td>
+                        <td>${esc(sku.nicotine) || '-'}</td>
+                        <td>${highlight(sku.flavorCn, query) || '-'}</td>
+                        <td>${esc(sku.cmfFlavor) || '-'}</td>
+                        <td>${esc(sku.cmfColor) || '-'}</td>
+                        <td>${esc(sku.claimPuffs) || '-'}</td>
+                        <td>${esc(sku.claimNicotine) || '-'}</td>
+                        <td>${statusBadge(sku.businessStatus) || '-'}</td>
+                    </tr>`;
+                    }
+
+                    html += `</tbody></table></div></div></div>`;
+                });
+
+                resultsGrid.innerHTML = html;
+
+                if (totalPages > 1) {
+                    pagination.style.display = 'flex';
+                    pagination.innerHTML = `
+                    <button ${currentPage <= 1 ? 'disabled' : ''} onclick="window.__prev()">‹ 上一页</button>
+                    <span class="page-info">${currentPage} / ${totalPages}</span>
+                    <button ${currentPage >= totalPages ? 'disabled' : ''} onclick="window.__next()">下一页 ›</button>`;
+                } else {
+                    pagination.style.display = 'none';
+                }
+            }
+
+            window.__prev = () => { if (currentPage > 1) { currentPage--; renderResults(); scrollTo({ top: 0, behavior: 'smooth' }); } };
+            window.__next = () => { const tp = Math.ceil(currentGroups.length / PAGE_SIZE); if (currentPage < tp) { currentPage++; renderResults(); scrollTo({ top: 0, behavior: 'smooth' }); } };
+
+            // ========== Events ==========
+            searchInput.addEventListener('input', function () {
+                clearBtn.classList.toggle('visible', this.value.length > 0);
+                currentPage = 1;
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(renderResults, 150);
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.classList.remove('visible');
+                currentPage = 1;
+                renderResults();
+                searchInput.focus();
+            });
+
+            document.querySelectorAll('.source-tab').forEach(tab => {
+                tab.addEventListener('click', function () {
+                    document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentSource = this.dataset.source;
+                    currentPage = 1;
+                    pdmBanner.classList.toggle('visible', currentSource === 'pdm');
+                    renderResults();
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== searchInput) { e.preventDefault(); searchInput.focus(); }
+                if (e.key === 'Escape' && document.activeElement === searchInput) { searchInput.blur(); }
+            });
+
+            // ========== Init ==========
+            async function init() {
+                loadingIndicator.classList.add('visible');
+                statusText.textContent = '正在加载数据...';
+                const [sheetsData, pdmData] = await Promise.all([
+                    loadSheetsData(),
+                    loadPDMSheetData(),
+                ]);
+                allData = [...sheetsData, ...pdmData];
+                loadingIndicator.classList.remove('visible');
+                renderResults();
+            }
+
+
+            // ========== Page Navigation ==========
+            document.querySelectorAll('.page-nav-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.page-nav-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const page = this.dataset.page;
+                    document.getElementById('productPage').classList.toggle('active', page === 'product');
+                    document.getElementById('vcPage').classList.toggle('active', page === 'valuechain');
+                    document.getElementById('progressPage').classList.toggle('active', page === 'progress');
+                });
+            });
+
+            // ========== Value Chain Data & Logic ==========
+            const VC_SPREADSHEET_ID = '1DNWNmlC_xQF5i0-EZufx3yvVa1ueQdba-JlwrIy0R6o';
+            const VC_SHEET_GID = '1290820069';
+
+            function loadVCData() {
+                return new Promise((resolve) => {
+                    const cbName = '__vcCb_' + Date.now();
+                    const url = `https://docs.google.com/spreadsheets/d/${VC_SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=VC`;
+
+                    window[cbName] = function (response) {
+                        try {
+                            const table = response.table;
+                            const dataRows = [];
+                            const gv = (cells, idx) => {
+                                if (!cells || !cells[idx]) return '';
+                                return (cells[idx].v != null) ? String(cells[idx].v) : '';
+                            };
+                            const gvNum = (cells, idx) => {
+                                if (!cells || !cells[idx] || cells[idx].v == null) return '';
+                                const n = parseFloat(cells[idx].v);
+                                return isNaN(n) ? '' : String(Math.round(n * 100) / 100);
+                            };
+                            const gvPct = (cells, idx) => {
+                                if (!cells || !cells[idx] || cells[idx].v == null) return '';
+                                const n = parseFloat(cells[idx].v);
+                                if (isNaN(n)) return '';
+                                return (n * 100).toFixed(1) + '%';
+                            };
+
+                            for (let i = 1; i < table.rows.length; i++) {
+                                const c = table.rows[i].c;
+                                const opSPU = gv(c, 7) || gv(c, 8); // Fallback to marketName
+                                const category = gv(c, 6);
+                                if (!opSPU && !category) continue;
+
+                                const label = gv(c, 0);
+                                const pricingRound = gv(c, 12);
+                                const isNew = label.includes('新');
+
+                                dataRows.push({
+                                    label: label,
+                                    market: gv(c, 1),
+                                    country: gv(c, 2),
+                                    incoterms: gv(c, 3),
+                                    channel: gv(c, 4),
+                                    system: gv(c, 5),
+                                    category: gv(c, 6),
+                                    opSPU: opSPU,
+                                    marketName: gv(c, 8),
+                                    version: gv(c, 9),
+                                    pricingRound: pricingRound,
+                                    remark: gv(c, 13),
+                                    rrp: gvNum(c, 17),
+                                    rrpUsd: gvNum(c, 18),
+                                    vat: gvPct(c, 19),
+                                    rrpLessVat: gvNum(c, 20),
+                                    retailerMargin: gvPct(c, 21),
+                                    retailerPrice: gvNum(c, 22),
+                                    wholesalerMargin: gvPct(c, 23),
+                                    wholesalerPrice: gvNum(c, 24),
+                                    distributorMargin: gvPct(c, 25),
+                                    distributorPrice: gvNum(c, 26),
+                                    landingPrice: gvNum(c, 27),
+                                    exciseTax: gvNum(c, 28),
+                                    dutyTax: gvNum(c, 29),
+                                    logistics: gvNum(c, 30),
+                                    fobPrice: gvNum(c, 31),
+                                    fdtPrice: gvNum(c, 32),
+                                    fdtMargin: gvPct(c, 33),
+                                    fobMarginUsd: gvNum(c, 34),
+                                    fobMarginPct: gvPct(c, 35),
+                                    ipc: gvNum(c, 36),
+                                    fx: gvNum(c, 37),
+                                    landingCheck: gv(c, 38),
+                                    promotion: gv(c, 39),
+                                    source: isNew ? 'new' : 'existing',
+                                });
+                            }
+                            resolve(dataRows);
+                        } catch (err) {
+                            console.error('Failed to parse VC data:', err);
+                            resolve([]);
+                        }
+                        delete window[cbName];
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    };
+
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = () => { delete window[cbName]; script.remove(); resolve([]); };
+                    document.head.appendChild(script);
+                });
+            }
+
+            let VALUE_CHAIN_DATA = [];
+
+            (function initValueChain() {
+                const vcSearch = document.getElementById('vcSearch');
+                const vcChannelFilter = document.getElementById('vcChannelFilter');
+                const vcCategoryBtn = document.getElementById('vcCategoryBtn');
+                const vcCategoryDropdown = document.getElementById('vcCategoryDropdown');
+                const vcCategoryMultiselect = document.getElementById('vcCategoryMultiselect');
+                const vcSystemFilter = document.getElementById('vcSystemFilter');
+                const vcTableWrapper = document.getElementById('vcTableWrapper');
+                const vcStatBar = document.getElementById('vcStatBar');
+                let selectedCategories = [];
+
+                function buildFilters() {
+                    vcChannelFilter.innerHTML = '<option value="">全部渠道</option>';
+                    vcCategoryDropdown.innerHTML = '';
+                    vcSystemFilter.innerHTML = '<option value="">全部 System</option>';
+                    selectedCategories = [];
+                    vcCategoryBtn.textContent = '全部类别';
+                    const channels = [...new Set(VALUE_CHAIN_DATA.map(d => d.channel))].sort();
+                    const categories = [...new Set(VALUE_CHAIN_DATA.map(d => d.category))].sort();
+                    const systems = [...new Set(VALUE_CHAIN_DATA.map(d => d.system))].sort();
+                    channels.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; vcChannelFilter.appendChild(o); });
+                    categories.forEach(c => {
+                        const item = document.createElement('label');
+                        item.className = 'vc-multiselect-item';
+                        item.innerHTML = `<input type="checkbox" value="${c}"> ${c}`;
+                        item.querySelector('input').addEventListener('change', function () {
+                            if (this.checked) { selectedCategories.push(this.value); item.classList.add('selected'); }
+                            else { selectedCategories = selectedCategories.filter(v => v !== this.value); item.classList.remove('selected'); }
+                            vcCategoryBtn.textContent = selectedCategories.length === 0 ? '全部类别' : selectedCategories.join(', ');
+                            renderVC();
+                        });
+                        vcCategoryDropdown.appendChild(item);
+                    });
+                    systems.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; vcSystemFilter.appendChild(o); });
+                }
+                vcCategoryBtn.addEventListener('click', (e) => { e.stopPropagation(); vcCategoryMultiselect.classList.toggle('open'); });
+                document.addEventListener('click', (e) => { if (!vcCategoryMultiselect.contains(e.target)) vcCategoryMultiselect.classList.remove('open'); });
+
+                // Show loading & fetch from Google Sheets
+                vcTableWrapper.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><div class="spinner" style="margin:0 auto 12px"></div>正在从 Google Sheets 加载价值链数据...</div>';
+                loadVCData().then(data => {
+                    if (data.length > 0) { VALUE_CHAIN_DATA = data; }
+                    buildFilters();
+                    renderVC();
+                });
+                buildFilters();
+
+                function renderVC() {
+                    const q = (vcSearch.value || '').trim().toLowerCase();
+                    const ch = vcChannelFilter.value;
+                    const sys = vcSystemFilter.value;
+
+                    let filtered = VALUE_CHAIN_DATA.filter(d => {
+                        if (ch && d.channel !== ch) return false;
+                        if (selectedCategories.length > 0 && !selectedCategories.includes(d.category)) return false;
+                        if (sys && d.system !== sys) return false;
+                        if (q) {
+                            const haystack = (d.opSPU + ' ' + d.marketName + ' ' + d.channel + ' ' + d.category + ' ' + d.version).toLowerCase();
+                            if (!haystack.includes(q)) return false;
+                        }
+                        return true;
+                    });
+
+                    // Stats
+                    const existingCount = filtered.filter(d => d.source === 'existing').length;
+                    const newCount = filtered.filter(d => d.source === 'new').length;
+                    vcStatBar.innerHTML = `<span style="font-size:12px;color:var(--text-muted)">显示 ${filtered.length} / ${VALUE_CHAIN_DATA.length} 条 · 现有 ${existingCount} · 新品 ${newCount}</span>`;
+
+                    if (filtered.length === 0) {
+                        vcTableWrapper.innerHTML = '<div class="vc-empty">未找到匹配结果</div>';
+                        return;
+                    }
+
+                    // Helper: compute margin absolute value and format
+                    const pf = (v) => parseFloat(v) || 0;
+                    const fmtDollar = (v) => { const n = pf(v); return n === 0 ? '-' : '$' + n.toFixed(2); };
+                    const fmtPct = (abs, base) => {
+                        if (!base || pf(base) === 0) return '-';
+                        return (pf(abs) / pf(base) * 100).toFixed(1) + '%';
+                    };
+
+                    let tableHtml = `<table class="vc-table">
+                        <thead>
+                            <tr>
+                                <th class="frozen frozen-0">标签</th>
+                                <th class="frozen frozen-1" style="white-space: nowrap;">促销政策</th>
+                                <th class="frozen frozen-2">渠道</th>
+                                <th class="frozen frozen-3">类别</th>
+                                <th class="frozen frozen-4">Operation SPU</th>
+                                <th class="frozen frozen-5" style="text-align:center">版本</th>
+                                <th style="text-align:center">RRP</th>
+                                <th style="text-align:center">Retailer<br>Price</th>
+                                <th class="col-margin">Retailer<br>Margin</th>
+                                <th style="text-align:center">Wholesaler<br>Price</th>
+                                <th class="col-margin">Wholesaler<br>Margin</th>
+                                <th style="text-align:center">Distributor<br>Price</th>
+                                <th class="col-margin">Distributor<br>Margin</th>
+                                <th style="text-align:center">Landing</th>
+                                <th style="text-align:center">FOB</th>
+                                <th class="col-margin">FOB<br>Margin</th>
+                                <th style="text-align:center">IPC</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                    filtered.forEach((d, idx) => {
+                        const isNew = d.source === 'new';
+                        let labelHtml = '';
+                        if (d.label) {
+                            labelHtml = `<span class="vc-label-tag ${d.label.includes('不受税') ? 'vc-label-new-safe' : 'vc-label-new'}">${d.label}</span>`;
+                        } else if (isNew) {
+                            labelHtml = '<span class="vc-label-tag vc-label-new">新品</span>';
+                        }
+
+                        const rowCls = isNew ? 'vc-row-new' : '';
+                        const rrp = pf(d.rrp);
+                        const retP = pf(d.retailerPrice);
+                        const whsP = pf(d.wholesalerPrice);
+                        const distP = pf(d.distributorPrice);
+                        const fob = pf(d.fobPrice);
+                        const ipc = pf(d.ipc);
+
+                        const retMarginAbs = rrp - retP;
+                        const whsMarginAbs = retP - whsP;
+                        const distMarginAbs = whsP - distP;
+                        const relxMarginAbs = fob - ipc;
+
+                        tableHtml += `<tr class="${rowCls}">
+                            <td class="frozen frozen-0">${labelHtml}</td>
+                            <td class="frozen frozen-1">
+                                <div style="font-size:9px;color:var(--accent-amber);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;">
+                                    ${d.promotion || '-'}
+                                </div>
+                            </td>
+                            <td class="frozen frozen-2"><span class="vc-badge vc-badge-channel">${d.channel}</span></td>
+                            <td class="frozen frozen-3"><span class="vc-badge vc-badge-cat">${d.category}</span></td>
+                            <td class="frozen frozen-4" style="font-weight:600;color:var(--text-primary)">${d.opSPU || d.marketName || d.category || '-'}</td>
+                            <td class="frozen frozen-5" style="text-align:center"><span class="vc-badge vc-badge-ver">${d.version}</span></td>
+                            <td class="price-val">$${d.rrp}</td>
+                            <td class="price-val">$${d.retailerPrice || '-'}</td>
+                            <td class="col-margin">
+                                <div class="margin-item-cell">
+                                    <span class="margin-val-pct">${d.retailerMargin || '-'}</span>
+                                    <span class="margin-val-price">${fmtDollar(retMarginAbs)}</span>
+                                </div>
+                            </td>
+                            <td class="price-val">$${d.wholesalerPrice || '-'}</td>
+                            <td class="col-margin">
+                                <div class="margin-item-cell">
+                                    <span class="margin-val-pct">${d.wholesalerMargin || '-'}</span>
+                                    <span class="margin-val-price">${fmtDollar(whsMarginAbs)}</span>
+                                </div>
+                            </td>
+                            <td class="price-val">$${d.distributorPrice || '-'}</td>
+                            <td class="col-margin">
+                                <div class="margin-item-cell">
+                                    <span class="margin-val-pct">${d.distributorMargin || '-'}</span>
+                                    <span class="margin-val-price">${fmtDollar(distMarginAbs)}</span>
+                                </div>
+                            </td>
+                            <td class="price-val">$${d.landingPrice || '-'}</td>
+                            <td class="price-val cyan">$${d.fobPrice || '-'}</td>
+                            <td class="col-margin">
+                                <div class="margin-item-cell">
+                                    <span class="margin-val-pct">${d.fobMarginPct || (fob > 0 ? fmtPct(relxMarginAbs, fob) : '-')}</span>
+                                    <span class="margin-val-price">${d.fobMarginUsd ? fmtDollar(d.fobMarginUsd) : fmtDollar(relxMarginAbs)}</span>
+                                </div>
+                            </td>
+                            <td class="price-val amber">$${d.ipc || '-'}</td>
+                        </tr>`;
+                    });
+
+                    tableHtml += `</tbody></table>`;
+                    vcTableWrapper.innerHTML = tableHtml;
+                }
+
+                vcSearch.addEventListener('input', renderVC);
+                vcChannelFilter.addEventListener('change', renderVC);
+                vcSystemFilter.addEventListener('change', renderVC);
+
+                renderVC();
+            })();
+
+            // ========== Project Progress Logic ==========
+            let PROGRESS_DATA = [];
+            const PROGRESS_GID = '763088083';
+
+            function loadProgressData() {
+                return new Promise((resolve) => {
+                    const cbName = '__progCb_' + Date.now();
+                    const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&gid=${PROGRESS_GID}`;
+
+                    window[cbName] = function (response) {
+                        try {
+                            const table = response.table;
+                            const dataRows = [];
+                            const gv = (cells, idx) => {
+                                if (!cells || !cells[idx]) return '';
+                                return (cells[idx].v != null) ? String(cells[idx].v) : '';
+                            };
+                            
+                            // Headers: 0:Brand, 1:Project, 2:SKU, 3:Priority, 4:Owner, 5:PM, 6:RISL, 7:Status/Note, 8:Flavor Concept
+                            // 9:调油烟具, 10:口味准出, 11:口味适配, 12:CMF, 13:包装母板, 14:包装延展, 17:签样, 18:试抽, 19:备料, 20:价值链, 21:订单触发, 22:营销素材, 23:SIW, 24:STN, 25:上市
+                            for (let i = 1; i < table.rows.length; i++) {
+                                const c = table.rows[i].c;
+                                const brand = gv(c, 0);
+                                const project = gv(c, 1);
+                                
+                                if (brand || project) {
+                                    dataRows.push({
+                                        brand: brand,
+                                        project: project,
+                                        sku: gv(c, 2),
+                                        priority: gv(c, 3),
+                                        owner: gv(c, 4),
+                                        pm: gv(c, 5),
+                                        risl: gv(c, 6),
+                                        statusNote: gv(c, 7),
+                                        n8: gv(c, 8),
+                                        n9: gv(c, 9),
+                                        n10: gv(c, 10),
+                                        n11: gv(c, 11),
+                                        n12: gv(c, 12),
+                                        n13: gv(c, 13),
+                                        n14: gv(c, 14),
+                                        n15: gv(c, 15),
+                                        n16: gv(c, 16),
+                                        n17: gv(c, 17),
+                                        n18: gv(c, 18),
+                                        n19: gv(c, 19),
+                                        n20: gv(c, 20),
+                                        n21: gv(c, 21),
+                                        n22: gv(c, 22),
+                                        n23: gv(c, 23),
+                                        remarks: {}
+                                    });
+                                } else {
+                                    if (dataRows.length > 0) {
+                                        const lastRow = dataRows[dataRows.length - 1];
+                                        // Sometimes statusNote might span to the next row too!
+                                        const extraGlobalNote = gv(c, 7);
+                                        if (extraGlobalNote) lastRow.statusNote = (lastRow.statusNote ? lastRow.statusNote + '\n' : '') + extraGlobalNote;
+                                        
+                                        lastRow.remarks.n8 = gv(c, 8);
+                                        lastRow.remarks.n9 = gv(c, 9);
+                                        lastRow.remarks.n10 = gv(c, 10);
+                                        lastRow.remarks.n11 = gv(c, 11);
+                                        lastRow.remarks.n12 = gv(c, 12);
+                                        lastRow.remarks.n13 = gv(c, 13);
+                                        lastRow.remarks.n14 = gv(c, 14);
+                                        lastRow.remarks.n15 = gv(c, 15);
+                                        lastRow.remarks.n16 = gv(c, 16);
+                                        lastRow.remarks.n17 = gv(c, 17);
+                                        lastRow.remarks.n18 = gv(c, 18);
+                                        lastRow.remarks.n19 = gv(c, 19);
+                                        lastRow.remarks.n20 = gv(c, 20);
+                                        lastRow.remarks.n21 = gv(c, 21);
+                                        lastRow.remarks.n22 = gv(c, 22);
+                                        lastRow.remarks.n23 = gv(c, 23);
+                                    }
+                                }
+                            }
+                            resolve(dataRows);
+                        } catch (err) {
+                            console.error('Failed to parse Progress data:', err);
+                            resolve([]);
+                        }
+                        delete window[cbName];
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    };
+
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = () => { delete window[cbName]; script.remove(); resolve([]); };
+                    document.head.appendChild(script);
+                });
+            }
+
+            (function initProgress() {
+                const progSearch = document.getElementById('progressSearch');
+                const progTableWrapper = document.getElementById('progressTableWrapper');
+                const progStatBar = document.getElementById('progressStatBar');
+
+                progTableWrapper.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><div class="spinner" style="margin:0 auto 12px"></div>正在从 Google Sheets 加载进度数据...</div>';
+                
+                loadProgressData().then(data => {
+                    if (data.length > 0) { PROGRESS_DATA = data; }
+                    renderProgress();
+                });
+
+                function getStatusColorClass(val, isSiw = false) {
+                    if (!val || val === '-') return 'status-default';
+                    const lowerV = String(val).toLowerCase();
+                    if (lowerV.includes('done') || lowerV === 'yes' || lowerV.includes('完成')) return 'status-done';
+                    if (lowerV.includes('n/a') || lowerV === 'na') return 'status-na';
+                    
+                    const dateMatch = val.match(/20\d{2}-\d{1,2}-\d{1,2}/) || val.match(/\d{1,2}月\d{1,2}日/) || val.match(/20\d{2}\/\d{1,2}\/\d{1,2}/);
+                    if (dateMatch) {
+                        let target;
+                        const mIso = val.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+                        if (mIso) {
+                            target = new Date(parseInt(mIso[1]), parseInt(mIso[2])-1, parseInt(mIso[3]));
+                        } else {
+                            const parts = val.match(/(\d{1,2})月(\d{1,2})日/);
+                            target = new Date(new Date().getFullYear(), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                        }
+                        const now = new Date();
+                        now.setHours(0,0,0,0);
+                        target.setHours(0,0,0,0);
+                        const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+                        
+                        if (isSiw) {
+                            if (diffDays < 0) return 'status-done';
+                            if (target.getFullYear() === now.getFullYear() && target.getMonth() === now.getMonth()) {
+                                return 'status-urgent';
+                            }
+                            return 'status-future';
+                        }
+                        
+                        if (diffDays < 0) return 'status-overdue'; // Past date
+                        if (diffDays === 0) return 'status-urgent'; // Today
+                        if (diffDays <= 7) return 'status-urgent'; // Within 7 days
+                        return 'status-future'; // More than 7 days out
+                    }
+                    return 'status-default';
+                }
+
+                function getRislColorClass(val) {
+                    if (!val || val === '-') return 'status-default';
+                    const lower = String(val).toLowerCase();
+                    if (lower.includes('done') || lower === 'yes' || lower.includes('完成')) return 'status-done';
+                    if (lower.includes('n/a') || lower === 'na') return 'status-na';
+                    if (lower.includes('delay') || lower.includes('risk') || lower.includes('延期') || lower.includes('风险') || lower.includes('hold')) return 'status-overdue';
+                    if (lower.includes('wip') || lower.includes('progress') || lower.includes('track') || lower.includes('进行中') || lower.includes('正常')) return 'status-future';
+                    return 'status-default';
+                }
+
+                function parseNodeValue(val) {
+                    if (!val || val === '-') return { status: '-', remark: '' };
+                    let v = String(val).trim();
+                    let status = '-';
+                    let remark = v;
+                    
+                    const mDate = v.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})\)/);
+                    if (mDate) {
+                        const year = mDate[1];
+                        const mm = String(parseInt(mDate[2], 10) + 1).padStart(2, '0');
+                        const dd = mDate[3].padStart(2, '0');
+                        v = `${year}-${mm}-${dd}`;
+                        remark = v;
+                    }
+
+                    const lowerV = v.toLowerCase();
+                    if (lowerV.startsWith('done')) {
+                        status = 'done';
+                        remark = v.substring(4).trim();
+                    } else if (lowerV.startsWith('n/a')) {
+                        status = 'N/A';
+                        remark = v.substring(3).trim();
+                    } else if (lowerV.startsWith('na')) {
+                        status = 'N/A';
+                        remark = v.substring(2).trim();
+                    } else if (/^20\d{2}-\d{1,2}-\d{1,2}/.test(v)) {
+                        const match = v.match(/^(20\d{2}-\d{1,2}-\d{1,2})(.*)/s);
+                        if (match) {
+                            status = match[1];
+                            remark = match[2].trim();
+                        }
+                    } else if (/^\d{1,2}月\d{1,2}日/.test(v)) {
+                        const match = v.match(/^(\d{1,2}月\d{1,2}日)(.*)/s);
+                        if (match) {
+                            status = match[1];
+                            remark = match[2].trim();
+                        }
+                    } else if (/^20\d{2}\/\d{1,2}\/\d{1,2}/.test(v)) {
+                        const match = v.match(/^(20\d{2}\/\d{1,2}\/\d{1,2})(.*)/s);
+                        if (match) {
+                            status = match[1];
+                            remark = match[2].trim();
+                        }
+                    }
+
+                    remark = remark.replace(/^[\r\n\s]+/, '');
+                    if (status !== 'done' && status !== 'N/A' && status !== '-') {
+                        status = normalizeDate(status);
+                    }
+                    if (status === '-' && remark === '') {
+                        return { status: '-', remark: '' };
+                    }
+                    return { status, remark };
+                }
+
+                function normalizeDate(val) {
+                    if (!val || val === '-' || val.toUpperCase() === 'N/A') return val;
+                    let v = String(val).trim();
+                    
+                    // Match Google Sheets JSON Date format: Date(YYYY, M, D) Note Month is 0-indexed
+                    const mDate = v.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})\)/);
+                    if (mDate) {
+                        const year = mDate[1];
+                        const mm = String(parseInt(mDate[2], 10) + 1).padStart(2, '0');
+                        const dd = mDate[3].padStart(2, '0');
+                        return `${year}-${mm}-${dd}`;
+                    }
+                    
+                    // Match M月D日
+                    const m1 = v.match(/^(\d{1,2})月(\d{1,2})日(.*)$/);
+                    if (m1) {
+                        const year = new Date().getFullYear();
+                        const mm = m1[1].padStart(2, '0');
+                        const dd = m1[2].padStart(2, '0');
+                        return `${year}-${mm}-${dd}${m1[3]}`;
+                    }
+                    
+                    // Match YYYY-M-D and normalize to YYYY-MM-DD
+                    const m2 = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/);
+                    if (m2) {
+                        const mm = m2[2].padStart(2, '0');
+                        const dd = m2[3].padStart(2, '0');
+                        return `${m2[1]}-${mm}-${dd}${m2[4]}`;
+                    }
+                    
+                    // Match YYYY/M/D
+                    const m3 = v.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(.*)$/);
+                    if (m3) {
+                        const mm = m3[2].padStart(2, '0');
+                        const dd = m3[3].padStart(2, '0');
+                        return `${m3[1]}-${mm}-${dd}${m3[4]}`;
+                    }
+                    
+                    return v;
+                }
+
+                function renderProgress() {
+                    const q = (progSearch.value || '').trim().toLowerCase();
+                    let filtered = PROGRESS_DATA.filter(d => {
+                        if (q) {
+                            const haystack = (d.brand + ' ' + d.project + ' ' + d.sku + ' ' + d.owner + ' ' + d.pm).toLowerCase();
+                            if (!haystack.includes(q)) return false;
+                        }
+                        return true;
+                    });
+
+                    progStatBar.innerHTML = `<span style="font-size:12px;color:var(--text-muted)">显示 ${filtered.length} / ${PROGRESS_DATA.length} 个项目</span>`;
+
+                    if (filtered.length === 0) {
+                        progTableWrapper.innerHTML = '<div class="vc-empty">未找到匹配项目</div>';
+                        return;
+                    }
+
+                    // Define node columns array mapping exactly to their 2-tiered headers
+                    const nodes = [
+                        { key: 'n8', name: '口味概念' },
+                        { key: 'n9', name: '调油烟具提供' },
+                        { key: 'n10', name: '口味准出' },
+                        { key: 'n11', name: '口味适配' },
+                        { key: 'n12', name: 'CMF方案' },
+                        { key: 'n13', name: '包装母板' },
+                        { key: 'n14', name: '包装延展' },
+                        { key: 'n15', name: '包装签样' },
+                        { key: 'n16', name: '首单试抽盒' },
+                        { key: 'n17', name: '营销素材' },
+                        { key: 'n18', name: '长周期备料' },
+                        { key: 'n19', name: '价值链' },
+                        { key: 'n20', name: '订单触发' },
+                        { key: 'n21', name: 'SIW' },
+                        { key: 'n22', name: 'STN码获取' },
+                        { key: 'n23', name: '上市时间' }
+                    ];
+
+                    let tableHtml = `<style>
+                        .prog-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; min-width: 1400px; }
+                        .prog-table thead { position: sticky; top: 0; z-index: 25; }
+                        .prog-table th { padding: 10px 12px; text-align: left; font-weight: 600; font-size: 11px; color: var(--text-primary); border-bottom: 1px solid var(--border-color); white-space: nowrap; position: relative; }
+                        .prog-table th.node-th { text-align: center; color: var(--text-secondary); }
+                        .prog-table td { padding: 8px 12px; color: var(--text-primary); vertical-align: middle; }
+                        .prog-tbody { border-bottom: 4px solid var(--bg-card); transition: background 0.15s; }
+                        .prog-tbody:hover { background: rgba(99, 122, 255, 0.04); }
+                        .prog-row-main td { border-bottom: none; }
+                        .prog-row-note td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-top: 2px; padding-bottom: 10px; }
+                        .node-cell, .node-cell-note { border-left: 1px solid rgba(255,255,255,0.03); min-width: 110px; max-width: 110px; text-align: center; }
+                        .node-cell { font-size: 11px; font-weight: 500; white-space: nowrap; }
+                        /* Frozen columns */
+                        .prog-table .froz { position: sticky; z-index: 15; background: var(--bg-card); text-align: left; }
+                        .prog-table th.froz { z-index: 30; background: #191c2e; box-shadow: inset 0 0 0 1px var(--border-color); }
+                        .prog-tbody:hover .froz { background: #1f2538; }
+                        .froz-0 { left: 0px; min-width: 80px; max-width: 80px; }
+                        .froz-1 { left: 80px; min-width: 140px; max-width: 140px; }
+                        .froz-2 { left: 220px; min-width: 70px; max-width: 70px; }
+                        .froz-3 { left: 290px; min-width: 50px; max-width: 50px; }
+                        .froz-4 { left: 340px; min-width: 60px; max-width: 60px; border-right: 2px solid var(--border-color); }
+                        /* Theme & Group Colors */
+                        .cat-yanyou { background: linear-gradient(rgba(99, 122, 255, 0.06), rgba(99, 122, 255, 0.06)), var(--bg-card); }
+                        .cat-cmf { background: linear-gradient(rgba(16, 185, 129, 0.06), rgba(16, 185, 129, 0.06)), var(--bg-card); }
+                        .cat-baozhuang { background: linear-gradient(rgba(245, 158, 11, 0.06), rgba(245, 158, 11, 0.06)), var(--bg-card); }
+                        .cat-posm { background: linear-gradient(rgba(236, 72, 153, 0.06), rgba(236, 72, 153, 0.06)), var(--bg-card); }
+                        .cat-dingdan { background: linear-gradient(rgba(59, 130, 246, 0.06), rgba(59, 130, 246, 0.06)), var(--bg-card); }
+                        .cat-shangshi { background: linear-gradient(rgba(139, 92, 246, 0.06), rgba(139, 92, 246, 0.06)), var(--bg-card); }
+                        [data-theme="light"] .prog-table th.froz { background: #f8f9fa; box-shadow: inset 0 0 0 1px #e2e8f0; }
+                        [data-theme="light"] .prog-table .froz { background: #ffffff; }
+                        [data-theme="light"] .prog-tbody:hover .froz { background: #f1f3f5; }
+                        /* Status Colors */
+                        .status-done { color: var(--accent-green); }
+                        .status-na { color: var(--text-muted); opacity: 0.6; }
+                        .status-overdue { color: var(--accent-rose); font-weight: 600; }
+                        .status-urgent { color: var(--accent-amber); font-weight: 600; }
+                        .status-future { color: var(--accent-cyan); }
+                        .status-default { color: var(--text-secondary); }
+                        .note-box { display: inline-block; background: rgba(255, 255, 255, 0.03); border-left: 2px solid var(--accent-primary); padding: 6px 10px; border-radius: 4px; font-size: 11px; color: var(--text-secondary); line-height: 1.4; width: 100%; max-width: 1200px; white-space: pre-wrap; text-align: left;}
+                        .node-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05); text-overflow: ellipsis; overflow: hidden; max-width: 100%; white-space: nowrap; }
+                        .node-badge.status-done { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); }
+                        .node-badge.status-overdue { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); }
+                        .node-badge.status-urgent { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); }
+                        .node-badge.status-future { background: rgba(34, 211, 238, 0.1); border-color: rgba(34, 211, 238, 0.2); }
+                        .node-cell-note { vertical-align: top; padding: 4px 12px 10px 12px; }
+                        .node-note-box { font-size: 10px; color: var(--text-secondary); line-height: 1.3; background: rgba(0,0,0,0.15); padding: 5px; border-radius: 4px; white-space: pre-wrap; min-width: 60px; word-wrap: break-word; text-align: left; }
+                        [data-theme="light"] .node-note-box { background: rgba(0,0,0,0.04); }
+                        [data-theme="light"] .node-badge.status-default { background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.08); color: var(--text-primary); }
+                        [data-theme="light"] .node-badge.status-na { background: rgba(15, 23, 42, 0.03); color: var(--text-muted); border-color: rgba(15, 23, 42, 0.06); opacity: 0.5; }
+                    </style>
+                    <div style="overflow:auto; max-height: calc(100vh - 220px); width:100%; padding-bottom:10px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <table class="prog-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="froz froz-0">品牌</th>
+                                <th rowspan="2" class="froz froz-1">项目</th>
+                                <th rowspan="2" class="froz froz-2">SKU#</th>
+                                <th rowspan="2" class="froz froz-3">优先级</th>
+                                <th rowspan="2" class="froz froz-4">负责人</th>
+                                <th rowspan="2" style="border-right: 1px solid var(--border-color); background: var(--bg-card)">项目经理</th>
+                                <th rowspan="2" style="border-right: 1px solid var(--border-color); background: var(--bg-card)">RISL状态</th>
+                                <th colspan="4" class="cat-yanyou" style="text-align:center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">烟油</th>
+                                <th colspan="1" class="cat-cmf" style="text-align:center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">CMF</th>
+                                <th colspan="3" class="cat-baozhuang" style="text-align:center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">包装</th>
+                                <th colspan="2" class="cat-posm" style="text-align:center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">POSM</th>
+                                <th colspan="3" class="cat-dingdan" style="text-align:center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">订单</th>
+                                <th colspan="3" class="cat-shangshi" style="text-align:center; border-bottom: 1px solid var(--border-color);">上市</th>
+                            </tr>
+                            <tr>`;
+                    
+                    nodes.forEach(n => {
+                        let catClass = '';
+                        if (['n8','n9','n10','n11'].includes(n.key)) catClass = 'cat-yanyou';
+                        else if (n.key === 'n12') catClass = 'cat-cmf';
+                        else if (['n13','n14','n15'].includes(n.key)) catClass = 'cat-baozhuang';
+                        else if (['n16','n17'].includes(n.key)) catClass = 'cat-posm';
+                        else if (['n18','n19','n20'].includes(n.key)) catClass = 'cat-dingdan';
+                        else catClass = 'cat-shangshi';
+
+                        tableHtml += `<th class="node-th ${catClass}">${n.name}</th>`;
+                    });
+
+                    tableHtml += `  </tr>
+                        </thead>`;
+
+                    filtered.forEach((d) => {
+                        let prioColor = 'inherit';
+                        if (d.priority === 'P0' || d.priority === 'High') prioColor = 'var(--accent-rose)';
+                        if (d.priority === 'P1' || d.priority === 'Medium') prioColor = 'var(--accent-amber)';
+                        
+                        let nodesHtml = '';
+                        let nodesNoteHtml = '';
+                        // We track if ANY node has a note to optionally hide the entire row if it's completely empty? 
+                        // Actually better to just render it since the global project note usually exists.
+                        
+                        nodes.forEach(n => {
+                            const parsed = parseNodeValue(d[n.key]);
+                            let statusPart = parsed.status;
+                            const inlineRemark = parsed.remark;
+                            
+                            const excelRowRemark = (d.remarks && d.remarks[n.key]) ? String(d.remarks[n.key]).trim() : '';
+                            let remarkPart = '';
+                            if (inlineRemark && excelRowRemark) {
+                                remarkPart = inlineRemark + '\n' + excelRowRemark;
+                            } else {
+                                remarkPart = inlineRemark || excelRowRemark || '';
+                            }
+
+                            // user rule: "SIW列和上市时间列(n23)合并逻辑"
+                            const isSiwOrLaunch = (n.key === 'n21' || n.key === 'n23');
+                            if (isSiwOrLaunch && String(statusPart).toLowerCase() === 'done') {
+                                statusPart = '-'; 
+                            }
+
+                            const statusCls = getStatusColorClass(statusPart, isSiwOrLaunch);
+                            if (n.key === 'n23' && statusPart.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                                statusPart = statusPart.substring(0, 7);
+                            }
+                            let displayContent = statusPart;
+                            if (statusPart !== '-') {
+                                displayContent = `<span class="node-badge ${statusCls}">${displayContent}</span>`;
+                            } else if (remarkPart === '' && statusPart === '-') {
+                                displayContent = `<span style="color:var(--text-muted); opacity:0.3">-</span>`;
+                            } else {
+                                displayContent = `<span class="node-badge status-na">-</span>`;
+                            }
+                            nodesHtml += `<td class="node-cell">${displayContent}</td>`;
+                            
+                            if (remarkPart) {
+                                nodesNoteHtml += `<td class="node-cell-note"><div class="node-note-box">${remarkPart}</div></td>`;
+                            } else {
+                                nodesNoteHtml += `<td class="node-cell-note"></td>`;
+                            }
+                        });
+
+                        tableHtml += `<tbody class="prog-tbody">
+                            <tr class="prog-row-main">
+                                <td class="froz froz-0" style="font-weight:500">${d.brand || '-'}</td>
+                                <td class="froz froz-1" style="color:var(--accent-cyan);font-weight:600;white-space:normal;word-break:break-all;">${d.project || '-'}</td>
+                                <td class="froz froz-2 barcode" style="overflow:-hidden;text-overflow:ellipsis">${d.sku || '-'}</td>
+                                <td class="froz froz-3" style="color:${prioColor};font-weight:bold;white-space:nowrap">${d.priority || '-'}</td>
+                                <td class="froz froz-4" style="white-space:nowrap">${d.owner || '-'}</td>
+                                <td style="white-space:nowrap">${d.pm || '-'}</td>
+                                <td style="white-space:nowrap">${d.risl && d.risl !== '-' ? `<span class="node-badge ${getRislColorClass(d.risl)}">${d.risl}</span>` : '-'}</td>
+                                ${nodesHtml}
+                            </tr>`;
+                            
+                        // Second row for remarks
+                        let globalNoteStr = d.statusNote || '';
+                        
+                        tableHtml += `<tr class="prog-row-note">
+                            <!-- Empty fillers to let global note span appropriately or sit under project column? The user asked to freeze brand to owner. So global note fits neatly starting inside froz-0 spanning all 5 frozen cols. -->
+                            <td colspan="5" class="froz" style="left:0; z-index:15; border-right: 2px solid var(--border-color);">
+                                ${globalNoteStr ? `<div class="note-box"><b style="color:var(--text-primary)">备注：</b>${globalNoteStr}</div>` : ''}
+                            </td>
+                            <td colspan="2"></td>
+                            ${nodesNoteHtml}
+                        </tr>`;
+                        
+                        tableHtml += `</tbody>`;
+                    });
+
+                    tableHtml += `</table></div>`;
+                    progTableWrapper.innerHTML = tableHtml;
+                }
+
+                progSearch.addEventListener('input', renderProgress);
+            })();
+
+            init();
+        })();
+    </script>
+</body>
+
+</html>
